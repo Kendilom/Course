@@ -27,8 +27,17 @@ services:
 
   tests:
     build: .
-    command: ["pytest", "-v", "test_db.py"]
+    command: >
+      sh -c "pytest;
+             code=$$?;
+             find /app/allure-report -mindepth 1 -delete;
+             allure generate allure-results -o allure-report || code=1;
+             exit $$code"
     environment: *dbenv
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./allure-results:/app/allure-results
+      - ./allure-report:/app/allure-report
+      - ./allure-history:/app/allure-history
